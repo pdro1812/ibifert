@@ -1,13 +1,17 @@
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:alpine
+# Linha estável do nginx, com versão fixada (AUD-24); a tag recebe as
+# correções de segurança da 1.30.
+FROM nginx:1.30-alpine
 RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Recarrega o nginx periodicamente para usar o certificado renovado (AUD-16)
+COPY --chmod=755 recarregar-certificado.sh /docker-entrypoint.d/40-recarregar-certificado.sh
 EXPOSE 80 443
 CMD ["nginx", "-g", "daemon off;"]

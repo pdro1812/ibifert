@@ -1,7 +1,7 @@
 # ==========================================
 # Fase 1: Build (Compilar o TypeScript)
 # ==========================================
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -12,7 +12,7 @@ RUN npm run build
 # ==========================================
 # Fase 2: Produção (Imagem limpa e segura)
 # ==========================================
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 
 # Define a variável de ambiente para produção
