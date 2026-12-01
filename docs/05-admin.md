@@ -18,7 +18,7 @@ Mapa de rotas (`App.tsx`):
 |---|---|---|
 | `/`, `/adubacao`, `/monitoramento`, `/validacao`, `/login`, `/RegisterPage` | Público | Nenhuma |
 | `/dashboard`, `/dashboard/talhao/:id`, `/dashboard/nova-analise` | Protegido | Qualquer usuário logado |
-| `/historico` | Protegido | Só `PRODUTOR` (comentário no código explica: admin usa a tela de Usuários em vez do histórico próprio) |
+| `/analise-rapida`, `/historico` | Protegido | Só `PRODUTOR` (comentário no código explica: admin usa a tela de Usuários em vez do histórico próprio) |
 | `/admin`, `/admin/usuarios`, `/admin/analises` | Protegido | Só `ADMIN` |
 
 Esse gating client-side (`ProtectedRoute roles={[...]}`) é só uma

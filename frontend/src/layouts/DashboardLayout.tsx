@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Calculator,
   FlaskConical,
   LogOut,
   User,
@@ -16,6 +17,7 @@ import { Navbar } from '../components/Navbar';
 // Itens específicos do Painel (que não estão no menu superior)
 const PRODUTOR_SIDEBAR_ITEMS = [
   { to: '/dashboard', icon: Home, label: 'Propriedades', end: true },
+  { to: '/analise-rapida', icon: Calculator, label: 'Análise Rápida' },
   { to: '/dashboard/nova-analise', icon: FlaskConical, label: 'Inserção Rápida' },
   { to: '/historico', icon: Database, label: 'Histórico' },
   { to: '/conta', icon: UserCog, label: 'Minha Conta' },

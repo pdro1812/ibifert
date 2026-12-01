@@ -50,6 +50,7 @@ import type { Municipio } from '../services/ibge';
 import { ESTADOS_ATENDIDOS } from '../constants/estados';
 import { Modal } from '../components/Modal';
 import { CampoNumerico, SelectPadrao } from '../components/FormFields';
+import { SeletorTalhao } from '../components/SeletorTalhao';
 import { useAuth } from '../contexts/AuthContext';
 import { RecomendacaoAdubacao, SecaoAlertas, SecaoObservacoes } from '../components/ResultadoSecoes';
 
@@ -298,11 +299,14 @@ const CULTURAS_COM_ANTECEDENTE = [
 
 // Sem `edicao`: calculadora normal. Com `edicao`: abre uma análise salva do
 // histórico já preenchida; calcular recalcula e atualiza o mesmo registro.
+// Com `noPainel`: a "Análise Rápida" (ALT-009) — a mesma calculadora dentro do
+// painel do produtor, com o campo opcional "Vincular a um talhão".
 interface CalculadoraCompletaProps {
   edicao?: { tipo: TipoAnalise; id: string };
+  noPainel?: boolean;
 }
 
-export function CalculadoraCompletaPage({ edicao }: CalculadoraCompletaProps = {}) {
+export function CalculadoraCompletaPage({ edicao, noPainel = false }: CalculadoraCompletaProps = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { isLoggedIn, user } = useAuth();
@@ -315,6 +319,11 @@ export function CalculadoraCompletaPage({ edicao }: CalculadoraCompletaProps = {
   // AAAA-MM-DD ou vazio (não informada). Vem com o dia de hoje; na edição é
   // sobrescrita pela data da análise salva.
   const [dataAnalise, setDataAnalise] = useState(() => (emEdicao ? '' : hojeLocalISO()));
+  // Análise Rápida: talhão escolhido ('' = sem vínculo). Vale para os dois
+  // salvamentos (calagem e adubação), como a data da análise.
+  const mostrarSeletorTalhao = noPainel && !emEdicao;
+  const [talhaoVinculado, setTalhaoVinculado] = useState('');
+  const vinculoTalhao = mostrarSeletorTalhao && talhaoVinculado ? { talhao_id: talhaoVinculado } : {};
 
   // Recuperação pós-login (ver services/pendencias.ts + LoginPage.tsx) —
   // mesmo padrão das páginas antigas: o resultado recuperado entra direto
@@ -656,7 +665,7 @@ export function CalculadoraCompletaPage({ edicao }: CalculadoraCompletaProps = {
 
     setSalvandoCalagem(true);
     try {
-      await salvarCalagem(idCalculoCalagem, { data_analise: dataAnalise || null });
+      await salvarCalagem(idCalculoCalagem, { data_analise: dataAnalise || null, ...vinculoTalhao });
       setSalvoCalagem(true);
     } catch (error) {
       const mensagem = (error as { response?: { data?: { mensagem?: string } } }).response?.data?.mensagem;
@@ -675,6 +684,7 @@ export function CalculadoraCompletaPage({ edicao }: CalculadoraCompletaProps = {
       ...(resultadoAdubacao.dadosEntrada as EntradaAdubacaoForm),
       ...(resultadoAdubacao.localizacao ?? { uf: ufSelecionada, cidade: cidadeSelecionada }),
       data_analise: dataAnalise || null,
+      ...vinculoTalhao,
     };
 
     if (!isLoggedIn) {
@@ -768,10 +778,16 @@ export function CalculadoraCompletaPage({ edicao }: CalculadoraCompletaProps = {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-stone-800">
-              {emEdicao ? `Editar análise de ${modo === 'CALAGEM' ? 'calagem' : 'adubação'}` : 'Calculadora Completa'}
+              {emEdicao
+                ? `Editar análise de ${modo === 'CALAGEM' ? 'calagem' : 'adubação'}`
+                : noPainel ? 'Análise Rápida' : 'Calculadora Completa'}
             </h1>
             <p className="text-sm font-medium text-stone-500">
-              {emEdicao ? 'Corrija os dados e salve: a mesma análise é atualizada no histórico' : 'Calagem e adubação em um único lugar'}
+              {emEdicao
+                ? 'Corrija os dados e salve: a mesma análise é atualizada no histórico'
+                : noPainel
+                  ? 'Calagem e adubação de uma amostra, com opção de salvar no talhão'
+                  : 'Calagem e adubação em um único lugar'}
             </p>
           </div>
         </div>
@@ -946,6 +962,10 @@ export function CalculadoraCompletaPage({ edicao }: CalculadoraCompletaProps = {
                 className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-sm outline-none focus:border-green-500"
               />
             </div>
+
+            {mostrarSeletorTalhao ? (
+              <SeletorTalhao talhaoId={talhaoVinculado} onChange={setTalhaoVinculado} />
+            ) : null}
           </div>
 
           {/* ── Bloco: Configuração do Sistema (calagem) ─────────────── */}

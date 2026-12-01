@@ -21,6 +21,8 @@ async function prepararApis(page: Page, logado: boolean) {
       ? route.fulfill({ json: { usuario: { id: 'u1', nome: 'Ana', email: 'a@b.com', role: 'PRODUTOR', cidade: 'Concórdia', estado: 'SC' } } })
       : route.fulfill({ status: 401, json: { erro: 'sem sessão' } })
   );
+  // Logado, a calculadora abre como Análise Rápida, com o seletor de talhão
+  await page.route('**/api/fazendas', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/analises/calcular', (route) => route.fulfill({ json: RESULTADO_CALAGEM }));
   await page.route('**/api/analises/*/salvar', (route, request) => {
     salvamentos.push({ url: request.url(), corpo: request.postDataJSON() });
@@ -45,6 +47,8 @@ async function calcularCalagem(page: Page) {
 test('logado: resultado começa temporário e vai ao histórico só ao salvar', async ({ page }) => {
   const salvamentos = await prepararApis(page, true);
   await page.goto('/');
+  // Produtor logado usa a calculadora dentro do painel (ALT-009)
+  await expect(page).toHaveURL(/\/analise-rapida$/);
   // Logado: a localização vem da conta e não é perguntada de novo
   await expect(page.getByText('Concórdia/SC')).toBeVisible();
   await expect(page.getByText('Estado *')).toHaveCount(0);

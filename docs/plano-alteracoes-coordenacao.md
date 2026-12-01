@@ -143,11 +143,31 @@ não foi feito); (8) telas antigas removidas.
 | 006 | feito — "Perfil regional" no cadastro e em Minha Conta (`PATCH /auth/me/localidade`) |
 | 007 | feito — valores e resultados preservados na troca de modo, aviso de resultado desatualizado |
 | 008 | ajuste visual (o seletor já funcionava) + "usar o da 1ª linha em todas" |
-| 009 | **não feito** (pedido para aguardar) |
+| 009 | feito depois, na branch `feat/analise-rapida` (01/12/2026) — ver "ALT-009 (implementado depois)" abaixo |
 | 010 | feito — editar propriedade/talhão + "Fazenda" → "Propriedade" |
 | 011/012 | feito — Editar/Arquivar/Excluir, aba Arquivadas, edição na própria calculadora |
 | 013 | feito — `data_analise` (migração `0006_data_analise_e_arquivamento`, só colunas nulas) |
 | 014 | feito — opção A (`POST /analises/:id/salvar`, selo "Cálculo temporário" / "Salvo") |
+
+### ALT-009 (implementado depois, `feat/analise-rapida`, 01/12/2026)
+
+- Rota `/analise-rapida` (só `PRODUTOR`, dentro do `DashboardLayout`) com a mesma
+  `CalculadoraCompletaPage` (prop `noPainel`). Item "Análise Rápida" na barra
+  lateral; no topo, "Calculadora" vira "Análise Rápida" para o produtor logado.
+- Campo opcional "Vincular a um talhão" (propriedade → talhão,
+  `components/SeletorTalhao.tsx`). O talhão escolhido vale para os dois
+  salvamentos (calagem e adubação).
+- Redirecionamento: em vez de mandar para o painel, `/` e `/calculadora-completa`
+  levam o produtor logado para `/analise-rapida` (`components/RotaCalculadoraPublica.tsx`),
+  repassando o `state` da navegação — é por ele que o resultado salvo após o
+  login (`pendencias.ts`, destino `/`) chega à tela. Visitante e admin continuam
+  na calculadora pública; o redirecionamento só ocorre depois de a sessão ser
+  confirmada.
+- `POST /analises/:id/salvar` passou a usar `resolverTalhaoDoUsuario`, como o
+  `/bulk` e o `/adubacao/salvar`: `talhao_id` malformado ou de outro tipo dá
+  404 (antes, um texto que não era UUID virava 500 e um número era ignorado).
+- Testes: `rotas.test.ts` (salvar com talhão próprio, de outro usuário e
+  malformado) e `e2e/analise-rapida.spec.ts`.
 
 Também corrigido no caminho: a identificação da calagem digitada na
 calculadora nunca era salva; a coluna "Talhão" do histórico mostrava a

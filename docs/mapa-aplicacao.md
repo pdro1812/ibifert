@@ -109,7 +109,7 @@ que o middleware exige antes do handler rodar.
 
 | Rota | Arquivo | Acesso | O que faz |
 |---|---|---|---|
-| `/` | `CalculadoraCompletaPage.tsx` | público | calculadora única: calagem, adubação ou as duas (funciona sem login) |
+| `/` | `CalculadoraCompletaPage.tsx` (via `RotaCalculadoraPublica.tsx`) | público | calculadora única: calagem, adubação ou as duas (funciona sem login). Produtor logado é levado para `/analise-rapida` |
 | `/monitoramento` | `MonitoramentoPage.tsx` | público | painel regional agregado (médias, sistemas, alertas) |
 | `/validacao` | `ValidacaoAgronomicaPage.tsx` | público | compara `motorCalagem` vs. `motorStandalone` lado a lado (ferramenta interna de QA) |
 | `/login` | `LoginPage.tsx` | público | formulário de login |
@@ -117,6 +117,7 @@ que o middleware exige antes do handler rodar.
 | `/dashboard` | `FazendasPage.tsx` | qualquer logado | lista/cria/exclui fazendas e talhões |
 | `/dashboard/talhao/:id` | `TalhaoDetalhesPage.tsx` | qualquer logado | detalhe de um talhão + seu histórico de calagem |
 | `/dashboard/nova-analise` | `NovaAnalisePage.tsx` | qualquer logado | inserção em lote (planilha) de amostras de calagem/adubação |
+| `/analise-rapida` | `CalculadoraCompletaPage.tsx` (`noPainel`) | só `PRODUTOR` | a mesma calculadora dentro do painel, com "Vincular a um talhão" (ALT-009) |
 | `/historico` | `HistoricoAnalisesPage.tsx` | só `PRODUTOR` | histórico unificado das próprias análises, com filtro/busca/paginação |
 | `/admin` | `AdminDashboardPage.tsx` | só `ADMIN` | métricas gerais do sistema |
 | `/admin/usuarios` | `AdminUsersPage.tsx` | só `ADMIN` | lista usuários, detalhe completo por usuário |

@@ -92,6 +92,51 @@ test('Talhão de outro usuário é recusado ao gravar análises', async (t) => {
   });
 });
 
+// ALT-009: a Análise Rápida (calculadora dentro do painel) salva o cálculo de
+// calagem já vinculado a um talhão via POST /analises/:id/salvar.
+test('POST /analises/:id/salvar só vincula talhão do próprio usuário', async (t) => {
+  const dono = await cadastrar(requisitar, 'dono-salvar@exemplo.test');
+  const outro = await cadastrar(requisitar, 'outro-salvar@exemplo.test');
+  const talhaoDoDono = await criarTalhao(dono);
+
+  const calcular = async () => {
+    const r = await requisitar('POST', '/analises/calcular', { corpo: { ...AMOSTRA_CALAGEM, uf: 'RS', cidade: 'Ibirubá' } });
+    assert.equal(r.status, 200);
+    assert.ok(r.corpo.id);
+    return r.corpo.id as string;
+  };
+
+  await t.test('talhão de outro usuário → 404 e o cálculo continua sem dono', async () => {
+    const id = await calcular();
+    const r = await requisitar('POST', `/analises/${id}/salvar`, { cookie: outro, corpo: { talhao_id: talhaoDoDono } });
+    assert.equal(r.status, 404);
+    const historicoOutro = await requisitar('GET', '/analises/historico', { cookie: outro });
+    assert.equal(historicoOutro.corpo.dados.length, 0);
+    // O registro não foi tomado: o mesmo id ainda pode ser salvo sem talhão.
+    const semTalhao = await requisitar('POST', `/analises/${id}/salvar`, { cookie: outro, corpo: {} });
+    assert.equal(semTalhao.status, 201);
+  });
+
+  await t.test('talhao_id malformado ou de outro tipo → 404, sem erro interno', async () => {
+    const id = await calcular();
+    for (const talhao_id of ['nao-e-uuid', 123, { id: talhaoDoDono }]) {
+      const r = await requisitar('POST', `/analises/${id}/salvar`, { cookie: dono, corpo: { talhao_id } });
+      assert.equal(r.status, 404, `talhao_id=${JSON.stringify(talhao_id)}`);
+    }
+  });
+
+  await t.test('o dono salva no próprio talhão', async () => {
+    const id = await calcular();
+    const r = await requisitar('POST', `/analises/${id}/salvar`, { cookie: dono, corpo: { talhao_id: talhaoDoDono } });
+    assert.equal(r.status, 201);
+    const doTalhao = await requisitar('GET', `/fazendas/talhoes/${talhaoDoDono}/analises`, { cookie: dono });
+    assert.deepEqual(doTalhao.corpo.map((a: { id: string }) => a.id), [id]);
+    // Salvar de novo o mesmo cálculo não é permitido (já tem dono).
+    const deNovo = await requisitar('POST', `/analises/${id}/salvar`, { cookie: outro, corpo: {} });
+    assert.equal(deNovo.status, 404);
+  });
+});
+
 // AUD-04: a recomendação salva é sempre a do motor, nunca a enviada pelo cliente.
 test('POST /adubacao/salvar recalcula a recomendação no servidor', async () => {
   const cookie = await cadastrar(requisitar, 'recalculo-adubacao@exemplo.test');

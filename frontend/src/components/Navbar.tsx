@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export function Navbar() {
   const { isLoggedIn, logout, user } = useAuth();
+  const ehProdutor = user?.role === 'PRODUTOR';
 
   return (
     <header className="sticky top-0 z-[60] border-b border-stone-200 bg-white shadow-sm">
@@ -18,14 +19,15 @@ export function Navbar() {
 
         {/* Links Centrais (Desktop) */}
         <nav className="hidden items-center gap-8 md:flex text-stone-600">
+          {/* Produtor logado usa a calculadora dentro do painel (ALT-009) */}
           <NavLink
-            to="/"
+            to={ehProdutor ? '/analise-rapida' : '/'}
             end
             className={({ isActive }) =>
               `text-sm font-bold transition-all hover:text-green-600 ${isActive ? 'text-green-600' : ''}`
             }
           >
-            Calculadora
+            {ehProdutor ? 'Análise Rápida' : 'Calculadora'}
           </NavLink>
           <NavLink
             to="/monitoramento"

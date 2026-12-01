@@ -16,7 +16,7 @@ import {
   arquivarAnalise,
   vincularAnaliseAoUsuario,
 } from '../database/analises';
-import { getTalhaoById, resolverTalhaoDoUsuario } from '../database/fazendas';
+import { resolverTalhaoDoUsuario } from '../database/fazendas';
 import { listarAnalisesAdubacaoHistorico } from '../database/adubacao';
 import { ArquivarAnaliseSchema, DataAnaliseSchema, filtroArquivadas } from '../schemas/gestaoAnaliseSchema';
 import { verificarToken, AuthRequest } from '../middlewares/authMiddleware';
@@ -284,8 +284,11 @@ analisesRoutes.post('/:id/salvar', verificarToken, async (req: AuthRequest, res)
       return res.status(400).json({ sucesso: false, mensagem: dataAnalise.error.issues[0].message });
     }
 
-    const talhaoId = typeof req.body?.talhao_id === 'string' && req.body.talhao_id ? req.body.talhao_id : null;
-    if (talhaoId && !(await getTalhaoById(talhaoId, req.userId!))) {
+    // Mesma regra do /bulk e do /adubacao/salvar: vazio = sem talhão; senão
+    // precisa ser um talhão do próprio usuário (um id malformado também é 404,
+    // em vez de chegar ao banco e virar 500).
+    const talhaoId = await resolverTalhaoDoUsuario(req.body?.talhao_id, req.userId!);
+    if (talhaoId === undefined) {
       return res.status(404).json({ sucesso: false, mensagem: 'Talhão não encontrado.' });
     }
 

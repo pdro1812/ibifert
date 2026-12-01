@@ -3,6 +3,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { RotaCalculadoraPublica } from './components/RotaCalculadoraPublica';
 
 // Pages
 import { CalculadoraCompletaPage } from './pages/CalculadoraCompletaPage';
@@ -33,8 +34,9 @@ export default function App() {
         <Routes>
           {/* ── Public routes (PublicLayout wraps all) ─────────────────── */}
           <Route element={<PublicLayout />}>
-            <Route path="/" element={<CalculadoraCompletaPage />} />
-            <Route path="/calculadora-completa" element={<CalculadoraCompletaPage />} />
+            {/* Produtor logado vai para /analise-rapida (ver RotaCalculadoraPublica) */}
+            <Route path="/" element={<RotaCalculadoraPublica />} />
+            <Route path="/calculadora-completa" element={<RotaCalculadoraPublica />} />
             <Route path="/monitoramento" element={<MonitoramentoPage />} />
             <Route path="/feedback" element={<FeedbackPage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -49,8 +51,10 @@ export default function App() {
               <Route path="/dashboard/nova-analise" element={<NovaAnalisePage />} />
               <Route path="/conta" element={<MinhaContaPage />} />
               
-              {/* O histórico só é visível para PRODUTORES aqui. Admin usa a tela de Usuários */}
+              {/* Histórico e Análise Rápida só para PRODUTORES. Admin usa a tela de Usuários */}
               <Route element={<ProtectedRoute roles={['PRODUTOR']} />}>
+                {/* ALT-009: a mesma calculadora, dentro do painel */}
+                <Route path="/analise-rapida" element={<CalculadoraCompletaPage noPainel />} />
                 <Route path="/historico" element={<HistoricoAnalisesPage />} />
                 <Route path="/historico/editar/:tipo/:id" element={<EditarAnalisePage />} />
               </Route>
