@@ -14,6 +14,10 @@ import { tratarErro } from './middlewares/erros';
 // rota usarem exatamente o mesmo app.
 export const app = express();
 
+// Não anuncia o framework (X-Powered-By: Express) — AUD-14. Os demais
+// cabeçalhos de segurança (CSP, HSTS, X-Frame-Options...) vêm do nginx.
+app.disable('x-powered-by');
+
 // O backend fica atrás do nginx (rede interna do Docker). Confia no
 // X-Forwarded-For só quando a conexão vem de endereço privado/loopback (o
 // próprio nginx); quem acessar a porta 3000 direto não consegue forjar o IP.
