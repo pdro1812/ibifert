@@ -16,6 +16,8 @@ services:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://${POSTGRES_USER:?defina POSTGRES_USER no .env}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:?defina POSTGRES_DB no .env}
       - JWT_SECRET=${JWT_SECRET:?defina JWT_SECRET no .env}
+      # Só o próprio site chama a API (AUD-27). Pode ser sobrescrito no .env.
+      - CORS_ORIGIN=${CORS_ORIGIN:-https://ibifert.duckdns.org}
     # O entrypoint aplica as migrações antes do servidor (AUD-07): só sobe
     # depois que o Postgres aceita conexões.
     depends_on:
@@ -57,9 +59,15 @@ services:
     # ports:
     #   - "5433:5432"
 
+  # Renova o certificado (AUD-16): tenta a cada 12 h e só renova quando faltam
+  # menos de 30 dias. Usa o mesmo método da emissão (guardado em
+  # certbot/conf/renewal/). O nginx recarrega sozinho a cada 6 h
+  # (frontend/recarregar-certificado.sh) e passa a servir o certificado novo.
   certbot:
-    image: certbot/certbot
+    image: certbot/certbot:v5.10.0
     container_name: certbot
+    restart: unless-stopped
+    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --quiet; sleep 12h & wait $${!}; done'
     volumes:
       - ./certbot/www:/var/www/certbot
       - ./certbot/conf:/etc/letsencrypt

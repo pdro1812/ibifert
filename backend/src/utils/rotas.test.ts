@@ -37,6 +37,13 @@ test('Ambiente de teste: migrações aplicadas e app respondendo', async () => {
   assert.equal(r.corpo.medias.total, 0);
 });
 
+// AUD-14: a API não anuncia o framework.
+test('Respostas da API sem X-Powered-By', async () => {
+  const r = await fetch(`${ambiente.url}/analises/regional-stats`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('x-powered-by'), null);
+});
+
 // AUD-02: gravar análise exige que o talhão seja de quem está logado
 // (como POST /analises/:id/salvar já fazia).
 test('Talhão de outro usuário é recusado ao gravar análises', async (t) => {
