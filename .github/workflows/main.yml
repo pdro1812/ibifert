@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  # Testa os PRs antes do merge (AUD-23). Build e push das imagens só no main.
+  pull_request:
+    branches:
+      - main
 
 jobs:
   test-backend:
@@ -16,12 +20,16 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20' # Ajusta para a tua versão v24 se necessário, mas 20 é LTS estável
+          node-version: '24' # mesma linha das imagens Docker (LTS até 04/2028)
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
 
       - name: Instalar dependências
         run: npm ci
+        working-directory: ./backend
+
+      - name: Compilar (tsc)
+        run: npm run build
         working-directory: ./backend
 
       - name: Rodar Testes
@@ -38,7 +46,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
@@ -69,6 +77,8 @@ jobs:
   build-and-push:
     name: Build and Push Docker Images
     needs: [test-backend, test-frontend-e2e] # ESTE PASSO É CRUCIAL: Só roda se os testes passarem
+    # Em PR só os testes rodam; as imagens são publicadas no push para o main.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do código
@@ -89,7 +99,10 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile.prod
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/ibiferti-backend:latest
+          # :latest é o que o servidor usa; a tag do commit permite voltar a uma versão anterior
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/ibiferti-backend:latest
+            ${{ secrets.DOCKER_USERNAME }}/ibiferti-backend:${{ github.sha }}
 
       - name: Build e Push - Frontend
         uses: docker/build-push-action@v5
@@ -97,4 +110,6 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile.prod
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/ibiferti-frontend:latest
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/ibiferti-frontend:latest
+            ${{ secrets.DOCKER_USERNAME }}/ibiferti-frontend:${{ github.sha }}
