@@ -301,7 +301,7 @@ usuário.
 |---|---|---|
 | Público | `PublicLayout` | `/` (Calculadora/Calagem), `/adubacao`, `/monitoramento`, `/validacao`, `/login`, `/RegisterPage` |
 | Protegido (qualquer usuário logado) | `DashboardLayout` | `/dashboard` (Fazendas), `/dashboard/talhao/:id`, `/dashboard/nova-analise` |
-| Protegido (só `PRODUTOR`) | `DashboardLayout` | `/historico` |
+| Protegido (só `PRODUTOR`) | `DashboardLayout` | `/analise-rapida`, `/historico` |
 | Protegido (só `ADMIN`) | `DashboardLayout` | `/admin`, `/admin/usuarios`, `/admin/analises` |
 | Fallback | — | qualquer rota não mapeada → redireciona para `/` |
 
